@@ -3,47 +3,69 @@ module RegularizedMixedModels
 using LinearAlgebra
 using MixedModels
 using NLopt
-using Random
 using ProgressMeter
+using Random
+using StatsAPI
+using StatsBase
+using StatsModels
+using Tables
 
-using LinearAlgebra: BlasFloat, BlasReal, HermOrSym, PosDefException, copytri!
+using LinearAlgebra: PosDefException, dot, mul!, ldiv!, rmul!
+using MixedModels: FeTerm,
+    _allocate_ranef_buffers,
+    _fitted!,
+    _predict,
+    feL,
+    fixef!,
+    getθ,
+    getθ!,
+    log2π,
+    objective!,
+    optimize!,
+    pivot,
+    ranef!,
+    rectify!,
+    setθ!,
+    ssqdenom,
+    unfit!,
+    updateL!,
+    σs,
+    σρs
 using NLopt: Opt
-import StatsBase: fit, fit!
+using ProgressMeter: ProgressUnknown, Progress
+using StatsAPI: fit, fit!
+using StatsModels: FormulaTerm
 
-export RegularizedMixedModel, RegularizedLinearMixedModel
+export RegularizedMixedModel,
+    RegularizedLinearMixedModel,
+    RegularizedLinearMixedModelPath,
+    RegularizedLinearMixedModelCV,
+    AbstractPenalty,
+    ElasticNet,
+    Lasso,
+    Ridge,
+    penalty_value,
+    coefpath,
+    fitpath,
+    cvfit
 
 # things from MixedModels.jl
-
 export @formula,
     AbstractReMat,
-    Bernoulli,
-    Binomial,
     BlockDescription,
     BlockedSparse,
     DummyCoding,
     EffectsCoding,
     Grouping,
-    Gamma,
-    GeneralizedLinearMixedModel,
     HelmertCoding,
     HypothesisCoding,
-    IdentityLink,
-    InverseGaussian,
-    InverseLink,
     LinearMixedModel,
-    LogitLink,
-    LogLink,
     MixedModel,
-    MixedModelBootstrap,
-    Normal,
     OptSummary,
-    Poisson,
-    ProbitLink,
     RaggedArray,
     RandomEffectsTerm,
     ReMat,
     SeqDiffCoding,
-    SqrtLink,
     UniformBlockDiagonal,
     VarCorr,
     aic,
@@ -51,77 +73,59 @@ export @formula,
     bic,
     coef,
     coefnames,
-    coefpvalues,
     coeftable,
     columntable,
     cond,
-    condVar,
-    condVartables,
     deviance,
-    dispersion,
-    dispersion_parameter,
     dof,
     dof_residual,
     fit,
     fit!,
     fitted,
-    fitted!,
     fixef,
     fixefnames,
     formula,
     fulldummy,
     fnames,
-    GHnorm,
     isfitted,
     islinear,
     issingular,
-    leverage,
     levels,
     logdet,
     loglikelihood,
     lowerbd,
-    meanresponse,
     modelmatrix,
-    model_response,
     nobs,
     objective,
-    parametricbootstrap,
-    pirls!,
     predict,
     pwrss,
     ranef,
     raneftables,
     rank,
-    refarray,
     refit!,
-    refpool,
-    refvalue,
-    replicate,
     residuals,
     response,
     responsename,
-    restoreoptsum!,
-    saveoptsum,
-    shortestcovint,
     sdest,
     setθ!,
-    simulate,
-    simulate!,
-    sparse,
-    sparseL,
-    std,
-    stderror,
+    settheta!,
     updateL!,
     varest,
-    vcov,
-    weights,
     zerocorr
-
 
 """
     RegularizedMixedModel
-"""
-abstract type RegularizedMixedModel{T} <: RegularizedMixedModel{T} end # model with fixed and random effects
 
+Abstract supertype for mixed-effects models with regularized (penalized)
+fixed-effects coefficients.
+"""
+abstract type RegularizedMixedModel{T} <: MixedModel{T} end
+
+include("penalties.jl")
+include("cd.jl")
+include("rlmm.jl")
+include("fit.jl")
+include("path.jl")
+include("cv.jl")
 
 end # module
